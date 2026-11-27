@@ -1,0 +1,10 @@
+.claude/
+__pycache__/
+app/dist/
+app/embedded-server.js
+app/renderer/bundle.js
+app/resources/audio-helper/
+audio-helper/bin/
+audio-helper/obj/
+node_modules/
+server/config.json

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' ws: wss:; worker-src 'self' blob:">
+<title>Transmitada</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="vLogin" class="view login">
+  <form class="card" id="loginForm" autocomplete="off">
+    <div class="brand"><span class="logo">●</span> Transmitada</div>
+    <p class="muted">Entre no servidor do seu grupo.</p>
+    <label>Servidor<input id="lServer" placeholder="ex.: 123.45.67.89:7000" required></label>
+    <label>Senha do grupo<input id="lPass" type="password" required></label>
+    <label>Seu apelido<input id="lNick" maxlength="24" required></label>
+    <label class="check"><input type="checkbox" id="lRemember" checked> Lembrar e entrar automaticamente</label>
+    <button type="submit" class="primary" id="lBtn">Entrar</button>
+    <p class="error" id="lErr"></p>
+    <div class="or"><span>ou</span></div>
+    <button type="button" class="go" id="lHost">Hospedar servidor neste PC</button>
+    <p class="muted tiny">Seu PC vira o servidor do grupo. O app abre as portas no roteador e te dá um convite para mandar aos amigos. Dica: cole o convite recebido no campo "Servidor".</p>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="vApp" class="view app hidden">
+  <aside class="side">
+    <div class="brand small"><span class="logo">●</span> Transmitada</div>
+    <button class="golive" id="btnGoLive">Transmitir minha tela</button>
+
+    <div class="hostbox hidden" id="hostBox">
+      <div class="row"><span class="dot ok" id="hostDot"></span><b class="grow">Seu servidor</b><button class="ghost tiny" id="hostStopBtn" title="Desliga o servidor (todos caem)">Desligar</button></div>
+      <div class="muted tiny" id="hostAddr"></div>
+      <div class="tiny warn" id="hostWarn"></div>
+      <button class="secondary tiny" id="hostCopy">📋 Copiar convite</button>
+    </div>
+
+    <div class="mylive hidden" id="myLiveItem">
+      <div class="liveitem active" id="myLiveBtn">
+        <span class="badge">AO VIVO</span>
+        <div><b>Sua transmissão</b><div class="muted tiny" id="myLiveMeta">0 assistindo</div></div>
+      </div>
+    </div>
+
+    <h3>Ao vivo agora</h3>
+    <div id="livesList" class="lives"></div>
+    <p class="muted tiny" id="noLives">Ninguém transmitindo no momento.</p>
+
+    <h3>Online (<span id="onlineCount">0</span>)</h3>
+    <div id="usersList" class="users"></div>
+
+    <div class="me">
+      <span class="dot ok" id="connDot"></span>
+      <span id="meNick" class="grow"></span>
+      <button class="ghost tiny" id="btnSettings" title="Configurações">⚙</button>
+      <button class="ghost tiny" id="btnLogout" title="Sair do servidor">Sair</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Início -->
+    <div id="pHome" class="panel home">
+      <h1>Ao vivo agora</h1>
+      <div id="homeGrid" class="grid"></div>
+      <div id="homeEmpty" class="empty">
+        <div class="big">📺</div>
+        <p>Ninguém está transmitindo agora.</p>
+        <button class="primary" id="btnGoLive2">Transmitir minha tela</button>
+      </div>
+    </div>
+
+    <!-- Minha transmissão -->
+    <div id="pLive" class="panel live hidden">
+      <div class="stagewrap">
+        <video id="liveVideo" autoplay muted playsinline></video>
+        <div class="osd" id="liveStats"></div>
+      </div>
+      <div class="livebar">
+        <div class="grow">
+          <b id="liveSourceName"></b>
+          <div class="muted tiny" id="liveViewers">Ninguém assistindo ainda</div>
+        </div>
+        <button class="secondary" id="btnChangeSource" title="Mudar tela, áudio e qualidade sem encerrar a transmissão">⚙ Alterar transmissão</button>
+        <button class="danger" id="btnStopLive">Encerrar transmissão</button>
+      </div>
+      <div class="mixer" id="mixer"></div>
+    </div>
+
+    <!-- Assistindo -->
+    <div id="pWatch" class="panel watch hidden">
+      <div class="stagewrap" id="watchStage">
+        <video id="watchVideo" autoplay playsinline></video>
+        <div class="osd hidden" id="watchStats"></div>
+        <div class="overlay hidden" id="watchOverlay"></div>
+        <div class="wbar">
+          <b id="watchTitle" class="grow"></b>
+          <button class="icon" id="btnMute" title="Mudo">🔊</button>
+          <input type="range" id="watchVol" min="0" max="1" step="0.01" value="1">
+          <button class="icon" id="btnStats" title="Estatísticas">📊</button>
+          <button class="icon" id="btnFull" title="Tela cheia (F)">⛶</button>
+          <button class="secondary" id="btnLeave">Sair</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ================= SELETOR ================= -->
+<div class="modalbg hidden" id="picker">
+  <div class="modal">
+    <div class="mhead">
+      <div><h2 id="pkTitle">Escolha o que compartilhar</h2><p class="muted" id="pkSub">O Transmitada vai transmitir a tela ou janela selecionada.</p></div>
+      <button class="icon" id="pkClose">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="screen">Telas</button>
+      <button class="tab" data-tab="window">Janelas</button>
+    </div>
+    <div class="sources" id="pkSources"></div>
+
+    <div class="popover hidden" id="pkAudioPop">
+      <b>Compartilhar som dos seguintes apps</b>
+      <p class="muted tiny">Apps abertos agora. Desmarque um app para o som dele ficar de fora da transmissão — você continua ouvindo normalmente.</p>
+      <div id="pkApps" class="apps"></div>
+      <label class="check tiny" style="margin-top:6px"><input type="checkbox" id="pkNewApps"> Incluir também apps que começarem a tocar depois</label>
+    </div>
+
+    <div class="popover right hidden" id="pkQualPop">
+      <b>Qualidade</b>
+      <div class="qgrid">
+        <label>Resolução<select id="qRes">
+          <option value="0">Nativa</option><option value="2160">4K (2160p)</option><option value="1440">1440p</option>
+          <option value="1080">Full HD (1080p)</option><option value="720">720p</option></select></label>
+        <label>Quadros/s<select id="qFps"><option>60</option><option>30</option><option value="120">120 (máximo)</option></select></label>
+        <label>Codec<select id="qCodec">
+          <option value="video/H264">H.264 (placa de vídeo)</option><option value="video/VP9">VP9</option>
+          <option value="video/AV1">AV1</option><option value="video/VP8">VP8</option></select></label>
+        <label>Priorizar<select id="qHint"><option value="motion">Fluidez (jogos)</option><option value="detail">Nitidez (texto)</option></select></label>
+      </div>
+      <label>Bitrate de vídeo: <b id="qBrL"></b><input type="range" id="qBr" min="2" max="50" step="1"></label>
+      <label>Bitrate de áudio: <b id="qAbL"></b><input type="range" id="qAb" min="64" max="510" step="32"></label>
+    </div>
+
+    <div class="mfoot">
+      <label class="check"><input type="checkbox" id="pkAudio" checked> Compartilhar som da tela</label>
+      <button class="icon" id="pkAudioGear" title="Escolher apps">⚙</button>
+      <span class="muted tiny" id="pkAudioSummary"></span>
+      <div class="grow"></div>
+      <button class="ghost" id="pkQualBtn">⚙ Qualidade</button>
+      <button class="secondary" id="pkCancel">Cancelar</button>
+      <button class="go" id="pkShare" disabled>Compartilhar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CONFIGURAÇÕES ================= -->
+<div class="modalbg hidden" id="settingsModal">
+  <div class="modal small">
+    <div class="mhead">
+      <div><h2>Configurações</h2><p class="muted">Preferências deste computador.</p></div>
+      <button class="icon" id="stClose">✕</button>
+    </div>
+    <div class="stbody">
+      <section class="stsec">
+        <b>Atalho global</b>
+        <p class="muted tiny">Inicia ou encerra a transmissão de qualquer lugar, até com um jogo em tela cheia. Ao iniciar, usa a última tela e as últimas configurações que você escolheu.</p>
+        <label class="check"><input type="checkbox" id="stShortcutOn"> Ativar atalho global</label>
+        <div class="row">
+          <input id="stShortcutKey" readonly placeholder="Clique aqui e aperte as teclas" class="grow">
+          <button class="ghost tiny" id="stShortcutClear" title="Limpar">Limpar</button>
+        </div>
+        <p class="tiny" id="stShortcutMsg"></p>
+        <label class="check"><input type="checkbox" id="stNotify" checked> Mostrar aviso do Windows ao iniciar/encerrar pelo atalho</label>
+      </section>
+    </div>
+    <div class="mfoot"><div class="grow"></div><button class="go" id="stDone">Pronto</button></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+<script type="module" src="bundle.js"></script>
+</body>
+</html>
